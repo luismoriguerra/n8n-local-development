@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
+      - N8N_EDITOR_BASEURL=http://localhost:5678/
+      - WEBHOOK_TUNNEL_URL=http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - n8n-network
+    restart: unless-stopped
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    environment:
+      # GPU acceleration configuration for macOS
+      - OLLAMA_HOST=0.0.0.0:11434
+      # Metal acceleration is enabled by default on Apple Silicon
+      # Set to 1 to enable, 0 to disable
+      - OLLAMA_NUM_GPU=1
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - n8n-network
+    restart: unless-stopped
+    # macOS Note: GPU access through Docker is automatic for Apple Silicon/Metal
+    # No special device configuration needed like NVIDIA on Linux
+    # The container will use Metal GPU acceleration automatically
+
+volumes:
+  n8n_data:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  n8n-network:
+    driver: bridge

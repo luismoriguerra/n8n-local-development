@@ -1,0 +1,182 @@
+{
+  "name": "MCP Server for Snowflake",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.snowflake_sql }}"
+      },
+      "type": "n8n-nodes-base.snowflake",
+      "typeVersion": 1,
+      "position": [
+        544,
+        64
+      ],
+      "id": "3955117a-7420-450c-87e7-860309e16a70",
+      "name": "Snowflake",
+      "credentials": {
+        "snowflake": {
+          "id": "dEzmKkXiUKFo0jhi",
+          "name": "Snowflake account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "dev_lguerra"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -160
+      ],
+      "id": "8f73371e-e818-4e26-a364-7523d7f1e5c2",
+      "name": "MCP Server Trigger",
+      "webhookId": "0f72f59e-da34-40d1-a67e-fdf81448cf6d"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -384,
+        64
+      ],
+      "id": "5c891c2e-1090-43c0-b7d5-934102a9076f",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"snowflake_sql\": \"a sql to run in snowflake database\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        64
+      ],
+      "id": "7c8c4963-77bf-402f-b645-6fb0b7be8308",
+      "name": "Snowflake workflow query"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        752,
+        64
+      ],
+      "id": "89a87a0b-695a-485b-a6e0-782c22d9853b",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to execute queries in snowflake database \nalways prioritize optimization and return less than 10000 rows ",
+        "workflowId": {
+          "__rl": true,
+          "value": "vewCHbKvoRJ8KKCy",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/vewCHbKvoRJ8KKCy",
+          "cachedResultName": "My workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "snowflake_sql": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('snowflake_sql', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "snowflake_sql",
+              "displayName": "snowflake_sql",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        128
+      ],
+      "id": "02215746-056c-4795-88ac-d235fbf08695",
+      "name": "Call Snowflake sql runner"
+    }
+  ],
+  "pinData": {
+    "Snowflake workflow query": [
+      {
+        "json": {
+          "snowflake_sql": "select 1+1"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Snowflake workflow query": {
+      "main": [
+        [
+          {
+            "node": "Snowflake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Snowflake": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Snowflake sql runner": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "54897cad-d6c3-4432-8ba8-feff2a2625d4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "de6207447ae8c716b1fe04815161e2b8afbfb069a97c85e07da1ec1019fc0759"
+  },
+  "id": "vewCHbKvoRJ8KKCy",
+  "tags": []
+}
